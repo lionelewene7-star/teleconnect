@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="fr" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TéléConnect</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { jakarta: ['Plus Jakarta Sans', 'sans-serif'] }
+    }
+  }
+}
+</script>
+  <style>
+/* ===== GLOBAL STYLES ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+/* ===== SCROLLBAR ===== */
+.custom-scroll::-webkit-scrollbar { width: 4px; }
+.custom-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideRight { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes slideLeft { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes bounceIn { 0% { transform: scale(0); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+.anim-fade-up { animation: fadeUp 0.5s ease forwards; }
+.anim-fade-in { animation: fadeIn 0.4s ease forwards; }
+.anim-slide-r { animation: slideRight 0.4s ease forwards; }
+.anim-slide-l { animation: slideLeft 0.4s ease forwards; }
+.anim-scale { animation: scaleIn 0.3s ease forwards; }
+.anim-slide-up { animation: slideUp 0.35s cubic-bezier(0.4,0,0.2,1) forwards; }
+.anim-bounce { animation: bounceIn 0.4s ease forwards; }
+
+.stagger-1 { animation-delay: 0.05s; opacity: 0; }
+.stagger-2 { animation-delay: 0.1s; opacity: 0; }
+.stagger-3 { animation-delay: 0.15s; opacity: 0; }
+.stagger-4 { animation-delay: 0.2s; opacity: 0; }
+.stagger-5 { animation-delay: 0.25s; opacity: 0; }
+.stagger-6 { animation-delay: 0.3s; opacity: 0; }
+
+/* ===== THEME VARIABLES ===== */
+:root {
+  --bg-primary: #0a0a1a;
+  --bg-secondary: #12122a;
+  --bg-card: #1a1a3e;
+  --bg-input: #222255;
+  --text-primary: #f0f0ff;
+  --text-secondary: #9999cc;
+  --accent: #6c5ce7;
+  --accent-light: #a29bfe;
+  --gradient: linear-gradient(135deg, #6c5ce7, #00cec9);
+  --danger: #ff6b6b;
+  --success: #00b894;
+}
+.light-mode {
+  --bg-primary: #f5f5ff;
+  --bg-secondary: #ffffff;
+  --bg-card: #eeeeff;
+  --bg-input: #ddddf5;
+  --text-primary: #1a1a3e;
+  --text-secondary: #6666aa;
+  --accent: #6c5ce7;
+  --accent-light: #6c5ce7;
+}
+
+.app-root {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background 0.4s, color 0.4s;
+}
+.card-bg { background: var(--bg-card); transition: background 0.4s; }
+.input-bg { background: var(--bg-input); color: var(--text-primary); transition: background 0.4s, color 0.4s; }
+.text-sec { color: var(--text-secondary); }
+.bg-sec { background: var(--bg-secondary); transition: background 0.4s; }
+
+/* ===== CHANNEL CARD HOVER ===== */
+.channel-card { transition: transform 0.25s, box-shadow 0.25s; cursor: pointer; }
+.channel-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 8px 30px rgba(108,92,231,0.3); }
+.channel-card:active { transform: scale(0.97); }
+
+/* ===== BUTTONS ===== */
+.btn-accent {
+  background: var(--gradient);
+  color: #fff;
+  border: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-accent:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(108,92,231,0.4); }
+.btn-accent:active { transform: scale(0.96); }
+
+/* ===== LIVE BADGE ===== */
+.live-dot { width: 8px; height: 8px; background: #ff4757; border-radius: 50%; animation: pulse 1.5s infinite; }
+
+/* ===== PROFILE AVATAR ===== */
+.avatar-ring { background: var(--gradient); padding: 3px; border-radius: 50%; }
+
+/* ===== TAB BAR ===== */
+.tab-item { transition: color 0.2s, transform 0.2s; }
+.tab-item.active { color: var(--accent-light); }
+.tab-item:active { transform: scale(0.9); }
+
+/* ===== MESSAGE BUBBLE ===== */
+.msg-sent { background: var(--accent); color: #fff; border-radius: 18px 18px 4px 18px; }
+.msg-received { background: var(--bg-card); border-radius: 18px 18px 18px 4px; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="app-root h-full w-full flex flex-col overflow-hidden relative" style="max-width:100%;"><!-- ============================================ --> <!-- PAGE: INSCRIPTION (REGISTRATION)             --> <!-- ============================================ -->
+   <div id="page-register" class="page h-full w-full flex flex-col overflow-auto custom-scroll">
+    <div class="flex-1 flex flex-col items-center justify-center p-6 min-h-full"><!-- Logo TéléConnect -->
+     <div class="anim-scale mb-4"><!-- LOGO: Remplacez le src par votre logo --> <img id="app-logo" src="log.jpeg" alt="TéléConnect Logo" class="w-20 h-20 rounded-2xl object-cover" style="background: var(--gradient);" onerror="this.style.background='linear-gradient(135deg,#6c5ce7,#00cec9)'; this.alt='Logo';">
+     </div>
+     <h1 id="app-title-reg" class="text-2xl font-bold mb-1 anim-fade-up" style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">TéléConnect</h1>
+     <p class="text-sec text-sm mb-6 anim-fade-up stagger-1">Regardez la télé, discutez, connectez-vous.</p>
+     <form id="register-form" class="w-full max-w-sm space-y-3 anim-fade-up stagger-2" onsubmit="return false;"><!-- Champ: Photo de profil -->
+      <div class="flex justify-center mb-2"><label class="cursor-pointer relative group">
+        <div id="avatar-preview" class="w-20 h-20 rounded-full bg-sec flex items-center justify-center overflow-hidden border-2 border-dashed" style="border-color:var(--accent);"><i data-lucide="camera" class="text-sec" style="width:28px;height:28px;"></i>
+        </div>
+        <div class="absolute bottom-0 right-0 w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background:var(--accent);">
+         <i data-lucide="plus" style="width:14px;height:14px;"></i>
+        </div><input type="file" accept="image/*" class="hidden" onchange="previewAvatar(event)"> </label>
+      </div><!-- Champ: Nom complet -->
+      <div><label class="text-xs text-sec mb-1 block">Nom complet</label> <input id="reg-name" type="text" placeholder="Votre nom complet" class="w-full input-bg rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-500 border-0" required>
+      </div><!-- Champ: Numéro de téléphone -->
+      <div><label class="text-xs text-sec mb-1 block">Numéro de téléphone</label> <input id="reg-phone" type="tel" placeholder="+243 ..." class="w-full input-bg rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-500 border-0" required>
+      </div><!-- Champ: Adresse Gmail -->
+      <div><label class="text-xs text-sec mb-1 block">Adresse Gmail</label> <input id="reg-email" type="email" placeholder="votre@gmail.com" class="w-full input-bg rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-500 border-0" required>
+      </div><!-- Bouton d'inscription --> <button type="submit" onclick="completeRegistration()" class="w-full btn-accent rounded-xl py-3 text-sm font-semibold mt-2"> S'inscrire </button>
+      
+     </form>
+    </div>
+   </div><!-- ============================================ --> <!-- PAGE: ACCUEIL (HOME)                         --> <!-- ============================================ -->
+   <div id="page-home" class="page h-full w-full flex-col hidden" style="display:none;"><!-- En-tête accueil -->
+    <header class="flex items-center justify-between px-4 py-3 bg-sec sticky top-0 z-30">
+     <div class="flex items-center gap-2"><!-- LOGO petit en haut --> <img id="app-logo-sm" src="log.jpeg" alt="Logo" class="w-8 h-8 rounded-lg object-cover" style="background:var(--gradient);" onerror="this.style.background='linear-gradient(135deg,#6c5ce7,#00cec9)';"> <span id="app-title-home" class="font-bold text-lg" style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">TéléConnect</span>
+     </div>
+     <div class="flex items-center gap-3"><!-- Bouton notifications --> <button onclick="showPage('notifications')" class="relative p-2 rounded-full hover:bg-white/10 transition"><i data-lucide="bell" style="width:20px;height:20px;"></i><span id="notif-badge" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full text-white text-[10px] flex items-center justify-center font-bold" style="background:#ff4757;">3</span></button> <!-- Bouton profil --> <button onclick="showPage('profile')" class="avatar-ring w-8 h-8 rounded-full overflow-hidden">
+       <div id="header-avatar" class="w-full h-full rounded-full bg-sec flex items-center justify-center">
+        <i data-lucide="user" style="width:16px;height:16px;color:var(--text-secondary);"></i>
+       </div></button>
+     </div>
+    </header><!-- Contenu scrollable accueil -->
+    <div class="flex-1 overflow-auto custom-scroll pb-20"><!-- Moteur de recherche -->
+     <div class="px-4 pt-3 pb-2">
+      <div class="relative"><i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-sec" style="width:18px;height:18px;"></i> <input id="search-input" type="text" placeholder="Rechercher une chaîne..." class="w-full input-bg rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-purple-500 border-0" oninput="filterChannels()">
+      </div>
+     </div><!-- Catégories -->
+     <div class="px-4 py-2 flex gap-2 overflow-x-auto" id="category-tabs"><button onclick="filterCategory('all')" class="cat-tab shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold btn-accent">Toutes</button> <button onclick="filterCategory('rdc')" class="cat-tab shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold card-bg">RDC</button> <button onclick="filterCategory('congo')" class="cat-tab shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold card-bg"> Congo</button> <button onclick="filterCategory('afrique')" class="cat-tab shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold card-bg"> Afrique</button> <button onclick="filterCategory('monde')" class="cat-tab shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold card-bg">Monde</button> <button onclick="filterCategory('sport')" class="cat-tab shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold card-bg">Sport</button>
+     </div><!-- Liste des chaînes -->
+     <div id="channels-grid" class="px-4 py-2 grid grid-cols-2 gap-3"></div>
+    </div><!-- Barre de navigation en bas -->
+    <nav class="absolute bottom-0 left-0 right-0 bg-sec border-t flex justify-around py-2 z-30" style="border-color:var(--bg-card);"><button onclick="showPage('home')" class="tab-item active flex flex-col items-center gap-0.5 px-3 py-1"><i data-lucide="tv" style="width:20px;height:20px;"></i><span class="text-[10px]">Accueil</span></button> <button onclick="showPage('favorites')" class="tab-item flex flex-col items-center gap-0.5 px-3 py-1 text-sec"><i data-lucide="heart" style="width:20px;height:20px;"></i><span class="text-[10px]">Favoris</span></button> <button onclick="showPage('messages')" class="tab-item flex flex-col items-center gap-0.5 px-3 py-1 text-sec"><i data-lucide="message-circle" style="width:20px;height:20px;"></i><span class="text-[10px]">Messages</span></button> <button onclick="showPage('settings')" class="tab-item flex flex-col items-center gap-0.5 px-3 py-1 text-sec"><i data-lucide="settings" style="width:20px;height:20px;"></i><span class="text-[10px]">Paramètres</span></button>
+    </nav>
+   </div><!-- ============================================ --> <!-- PAGE: LECTURE DE CHAÎNE (PLAYER)             --> <!-- ============================================ -->
+   <div id="page-player" class="page h-full w-full flex-col hidden" style="display:none;">
+    <header class="flex items-center gap-3 px-4 py-3 bg-sec sticky top-0 z-30"><button onclick="showPage('home')" class="p-1"><i data-lucide="arrow-left" style="width:22px;height:22px;"></i></button> <span id="player-title" class="font-semibold text-sm truncate flex-1">Chaîne</span> <button id="player-fav-btn" onclick="toggleFavFromPlayer()" class="p-2 rounded-full hover:bg-white/10 transition"><i data-lucide="heart" style="width:20px;height:20px;"></i></button>
+    </header>
+    <div class="flex-1 overflow-auto custom-scroll pb-4"><!-- Zone vidéo simulée -->
+     <div id="player-video" class="w-full aspect-video bg-black flex items-center justify-center relative">
+      <div class="text-center">
+       <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-2" style="background:var(--gradient);">
+        <i data-lucide="play" style="width:32px;height:32px;color:#fff;"></i>
+       </div>
+       <p id="player-channel-name" class="text-white font-semibold text-lg">Chaîne</p>
+       <div class="flex items-center gap-1 justify-center mt-1">
+        <div class="live-dot"></div><span class="text-red-400 text-xs font-bold">EN DIRECT</span>
+       </div>
+       <p class="text-white/50 text-xs mt-1">Démo — lecture simulée</p>
+      </div>
+     </div><!-- Description de la chaîne -->
+     <div class="px-4 py-3">
+      <p id="player-desc" class="text-sec text-sm"></p>
+      <div id="player-viewers" class="flex items-center gap-1 mt-2 text-xs text-sec">
+       <i data-lucide="eye" style="width:14px;height:14px;"></i><span>1.2k spectateurs</span>
+      </div>
+     </div><!-- Section commentaires -->
+     <div class="px-4">
+      <h3 class="font-semibold text-sm mb-3">Commentaires</h3>
+      <div id="comments-list" class="space-y-3 mb-3"></div><!-- Champ commentaire -->
+      <div class="flex gap-2"><input id="comment-input" type="text" placeholder="Votre commentaire..." class="flex-1 input-bg rounded-xl px-4 py-2.5 text-sm outline-none border-0"> <button onclick="addComment()" class="btn-accent rounded-xl px-4 py-2.5"><i data-lucide="send" style="width:16px;height:16px;"></i></button>
+      </div>
+     </div>
+    </div>
+   </div><!-- ============================================ --> <!-- PAGE: FAVORIS                                --> <!-- ============================================ -->
+   <div id="page-favorites" class="page h-full w-full flex-col hidden" style="display:none;">
+    <header class="flex items-center gap-3 px-4 py-3 bg-sec sticky top-0 z-30"><button onclick="showPage('home')" class="p-1"><i data-lucide="arrow-left" style="width:22px;height:22px;"></i></button> <span class="font-semibold">Favoris &amp; Récents</span>
+    </header>
+    <div class="flex-1 overflow-auto custom-scroll pb-4 px-4 pt-3">
+     <h3 class="font-semibold text-sm mb-2 flex items-center gap-2"><i data-lucide="heart" style="width:16px;height:16px;color:#ff6b6b;"></i> Chaînes favorites</h3>
+     <div id="fav-list" class="space-y-2 mb-6">
+      <p class="text-sec text-sm">Aucune chaîne favorite.</p>
+     </div>
+     <h3 class="font-semibold text-sm mb-2 flex items-center gap-2"><i data-lucide="clock" style="width:16px;height:16px;color:var(--accent);"></i> Regardées récemment</h3>
+     <div id="recent-list" class="space-y-2">
+      <p class="text-sec text-sm">Aucune chaîne récente.</p>
+     </div>
+    </div>
+   </div><!-- ============================================ --> <!-- PAGE: MESSAGES                               --> <!-- ============================================ -->
+   <div id="page-messages" class="page h-full w-full flex-col hidden" style="display:none;">
+    <header class="flex items-center gap-3 px-4 py-3 bg-sec sticky top-0 z-30"><button onclick="showPage('home')" class="p-1"><i data-lucide="arrow-left" style="width:22px;height:22px;"></i></button> <span class="font-semibold">Messages</span>
+    </header>
+    <div class="flex-1 overflow-auto custom-scroll pb-4">
+     <div id="conversations-list" class="divide-y" style="border-color:var(--bg-card);"></div>
+    </div>
+   </div><!-- ============================================ --> <!-- PAGE: CHAT (conversation individuelle)       --> <!-- ============================================ -->
+   <div id="page-chat" class="page h-full w-full flex-col hidden" style="display:none;">
+    <header class="flex items-center gap-3 px-4 py-3 bg-sec sticky top-0 z-30"><button onclick="showPage('messages')" class="p-1"><i data-lucide="arrow-left" style="width:22px;height:22px;"></i></button>
+     <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" id="chat-avatar" style="background:var(--gradient);">
+      ?
+     </div><span id="chat-name" class="font-semibold text-sm">Utilisateur</span>
+    </header>
+    <div id="chat-messages" class="flex-1 overflow-auto custom-scroll px-4 py-3 space-y-2"></div>
+    <div class="px-4 py-3 bg-sec flex gap-2"><input id="chat-input" type="text" placeholder="Message..." class="flex-1 input-bg rounded-xl px-4 py-2.5 text-sm outline-none border-0" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}"> <button onclick="sendChat()" class="btn-accent rounded-xl px-4 py-2.5"><i data-lucide="send" style="width:16px;height:16px;"></i></button>
+    </div>
+   </div><!-- ============================================ --> <!-- PAGE: NOTIFICATIONS                          --> <!-- ============================================ -->
+   <div id="page-notifications" class="page h-full w-full flex-col hidden" style="display:none;">
+    <header class="flex items-center gap-3 px-4 py-3 bg-sec sticky top-0 z-30"><button onclick="showPage('home')" class="p-1"><i data-lucide="arrow-left" style="width:22px;height:22px;"></i></button> <span class="font-semibold">Notifications</span>
+    </header>
+    <div class="flex-1 overflow-auto custom-scroll pb-4" id="notif-list"></div>
+   </div><!-- ============================================ --> <!-- PAGE: PARAMÈTRES (SETTINGS)                  --> <!-- ============================================ -->
+   <div id="page-settings" class="page h-full w-full flex-col hidden" style="display:none;">
+    <header class="flex items-center gap-3 px-4 py-3 bg-sec sticky top-0 z-30"><button onclick="showPage('home')" class="p-1"><i data-lucide="arrow-left" style="width:22px;height:22px;"></i></button> <span class="font-semibold">Paramètres</span>
+    </header>
+    <div class="flex-1 overflow-auto custom-scroll pb-4 px-4 pt-3 space-y-4"><!-- Mode nuit / clair -->
+     <div class="card-bg rounded-xl p-4">
+      <h3 class="font-semibold text-sm mb-3 flex items-center gap-2"><i data-lucide="moon" style="width:16px;height:16px;"></i> Apparence</h3>
+      <div class="flex items-center justify-between"><span class="text-sm">Mode clair</span> <button id="theme-toggle" onclick="toggleTheme()" class="w-12 h-7 rounded-full relative transition-all" style="background:var(--bg-input);">
+        <div id="theme-dot" class="w-5 h-5 rounded-full bg-white absolute top-1 left-1 transition-all shadow"></div></button>
+      </div>
+     </div><!-- Chaînes masquées -->
+     <div class="card-bg rounded-xl p-4">
+      <h3 class="font-semibold text-sm mb-3 flex items-center gap-2"><i data-lucide="eye-off" style="width:16px;height:16px;"></i> Chaînes masquées</h3>
+      <div id="blocked-list" class="space-y-2">
+       <p class="text-sec text-xs">Aucune chaîne masquée.</p>
+      </div>
+     </div><!-- Liste de toutes les chaînes pour masquer -->
+     <div class="card-bg rounded-xl p-4">
+      <h3 class="font-semibold text-sm mb-3">Masquer une chaîne</h3>
+      <div id="block-channel-list" class="space-y-1 max-h-48 overflow-auto custom-scroll"></div>
+     </div>
+    </div>
+   </div><!-- ============================================ --> <!-- PAGE: PROFIL                                 --> <!-- ============================================ -->
+   <div id="page-profile" class="page h-full w-full flex-col hidden" style="display:none;">
+    <header class="flex items-center gap-3 px-4 py-3 bg-sec sticky top-0 z-30"><button onclick="showPage('home')" class="p-1"><i data-lucide="arrow-left" style="width:22px;height:22px;"></i></button> <span class="font-semibold">Mon Profil</span>
+    </header>
+    <div class="flex-1 overflow-auto custom-scroll pb-4 px-4 pt-6">
+     <div class="flex flex-col items-center mb-6 anim-scale"><label class="cursor-pointer relative">
+       <div id="profile-avatar" class="avatar-ring">
+        <div class="w-24 h-24 rounded-full bg-sec flex items-center justify-center overflow-hidden">
+         <i data-lucide="user" style="width:40px;height:40px;color:var(--text-secondary);"></i>
+        </div>
+       </div>
+       <div class="absolute bottom-0 right-0 w-8 h-8 rounded-full flex items-center justify-center text-white" style="background:var(--accent);">
+        <i data-lucide="camera" style="width:14px;height:14px;"></i>
+       </div><input type="file" accept="image/*" class="hidden" onchange="changeProfilePic(event)"> </label>
+     </div>
+     <div class="space-y-3 max-w-sm mx-auto">
+      <div><label class="text-xs text-sec mb-1 block">Nom complet</label> <input id="profile-name" type="text" class="w-full input-bg rounded-xl px-4 py-3 text-sm outline-none border-0">
+      </div>
+      <div><label class="text-xs text-sec mb-1 block">Téléphone</label> <input id="profile-phone" type="tel" class="w-full input-bg rounded-xl px-4 py-3 text-sm outline-none border-0">
+      </div>
+      <div><label class="text-xs text-sec mb-1 block">Email</label> <input id="profile-email" type="email" class="w-full input-bg rounded-xl px-4 py-3 text-sm outline-none border-0" readonly>
+      </div><button onclick="saveProfile()" class="w-full btn-accent rounded-xl py-3 text-sm font-semibold">Enregistrer</button>
+     </div>
+    </div>
+   </div><!-- ===== TOAST NOTIFICATION ===== -->
+   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl text-sm font-semibold text-white z-50 pointer-events-none opacity-0 transition-all" style="background:var(--accent);transform:translate(-50%,-20px);"></div>
+  </div><!-- fin app -->
+  <script>
+// ============================================
+// DONNÉES DES CHAÎNES TV
+// ============================================
+const CHANNELS = [
+  { id: 'rtnc', name: 'RTNC', cat: 'rdc', flag: '', desc: 'Radio-Télévision Nationale Congolaise. La chaîne nationale de la RDC, informations et culture.', color: '#1a73e8' },
+  { id: 'b1tv', name: 'B-One TV', cat: 'rdc', flag: '', desc: 'Chaîne privée de Kinshasa. Divertissement, musique et débats politiques.', color: '#e84393' },
+  { id: 'digitalcongo', name: 'Digital Congo', cat: 'rdc', flag: '', desc: 'Informations, talk-shows et programmes variés en direct de Kinshasa.', color: '#00b894' },
+  { id: 'moliere', name: 'Molière TV', cat: 'rdc', flag: '', desc: 'Chaîne culturelle et musicale de la RDC. Clips, concerts et interviews.', color: '#fdcb6e' },
+  { id: 'tcongo', name: 'Télé Congo', cat: 'congo', flag: '', desc: 'Chaîne nationale du Congo-Brazzaville. Actualités et programmes locaux.', color: '#00cec9' },
+  { id: 'drtv', name: 'DRTV', cat: 'congo', flag: '', desc: 'Divertissement et informations du Congo-Brazzaville.', color: '#6c5ce7' },
+  { id: 'mncp', name: 'MNCP TV', cat: 'congo', flag: '', desc: 'Chaîne jeunesse et culture congolaise. Musique et mode.', color: '#e17055' },
+  { id: 'tv5', name: 'TV5 Monde', cat: 'monde', flag: '', desc: 'Chaîne francophone internationale. Cinéma, documentaires et info.', color: '#0984e3' },
+  { id: 'france24', name: 'France 24', cat: 'monde', flag: '', desc: 'Info internationale en continu. Actualités du monde entier.', color: '#2d3436' },
+  { id: 'africanews', name: 'Africanews', cat: 'afrique', flag: '', desc: 'L\'actualité africaine et internationale en français et anglais.', color: '#00b894' },
+  { id: 'trace', name: 'Trace Africa', cat: 'afrique', flag: '', desc: 'Musique urbaine africaine, clips et émissions culturelles.', color: '#e84393' },
+  { id: 'bein', name: 'beIN Sports', cat: 'sport', flag: '', desc: 'Sport en direct : football, basket, tennis et plus encore.', color: '#fdcb6e' },
+  { id: 'nollywood', name: 'Nollywood TV', cat: 'afrique', flag: '', desc: 'Films et séries du cinéma nigérian. Drame et comédie.', color: '#e17055' },
+  { id: 'aljazeera', name: 'Al Jazeera', cat: 'monde', flag: '', desc: 'Info internationale, reportages et documentaires.', color: '#dfe6e9' },
+];
+
+// ============================================
+// ÉTAT DE L'APPLICATION
+// ============================================
+let user = { name: '', phone: '', email: '', avatar: null };
+let favorites = new Set();
+let recent = [];
+let blocked = new Set();
+let currentChannel = null;
+let comments = {};
+let lightMode = false;
+let currentCat = 'all';
+
+// Conversations simulées
+const demoUsers = [
+  { id: 'u1', name: 'nathan M.', initial: 'PM', msgs: [
+    { from: 'them', text: 'Tu regardes RTNC ce soir ?' },
+    { from: 'me', text: 'Oui ! Le journal est intéressant' },
+  ]},
+  { id: 'u2', name: 'leo m.', initial: 'GK', msgs: [
+    { from: 'them', text: 'Salut ! Tu connais Molière TV ?' },
+  ]},
+  { id: 'u3', name: 'rachel p.', initial: 'DL', msgs: [
+    { from: 'me', text: 'Le match sur beIN était super !' },
+    { from: 'them', text: 'naoyebiso, Trop bien !' },
+  ]},
+];
+
+// Notifications simulées
+const notifications = [
+  { type: 'app', text: 'Bienvenue sur TéléConnect ! ', time: 'maintenant' },
+  { type: 'comment', text: 'nathan M. a aimé votre commentaire sur RTNC.', time: 'il y a 5 min' },
+  { type: 'comment', text: 'leo M. a répondu à votre commentaire.', time: 'il y a 1h' },
+];
+
+let currentChatUser = null;
+
+// ============================================
+// NAVIGATION ENTRE PAGES
+// ============================================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => { p.style.display = 'none'; p.classList.add('hidden'); });
+  const page = document.getElementById('page-' + name);
+  if (page) {
+    page.style.display = 'flex';
+    page.classList.remove('hidden');
+    page.classList.add('anim-fade-in');
+    setTimeout(() => page.classList.remove('anim-fade-in'), 400);
+  }
+  // Update tab bar active state
+  document.querySelectorAll('.tab-item').forEach(t => { t.classList.remove('active'); t.classList.add('text-sec'); });
+  const tabMap = { home: 0, favorites: 1, messages: 2, settings: 3 };
+  if (tabMap[name] !== undefined) {
+    const tabs = document.querySelectorAll('.tab-item');
+    tabs[tabMap[name]]?.classList.add('active');
+    tabs[tabMap[name]]?.classList.remove('text-sec');
+  }
+  // Render page-specific content
+  if (name === 'home') renderChannels();
+  if (name === 'favorites') renderFavorites();
+  if (name === 'messages') renderConversations();
+  if (name === 'notifications') renderNotifications();
+  if (name === 'settings') renderSettings();
+  if (name === 'profile') renderProfile();
+  lucide.createIcons();
+}
+
+// ============================================
+// INSCRIPTION
+// ============================================
+function previewAvatar(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const preview = document.getElementById('avatar-preview');
+    preview.innerHTML = `<img src="${ev.target.result}" class="w-full h-full object-cover">`;
+    user.avatar = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function completeRegistration() {
+  const name = document.getElementById('reg-name').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  if (!name || !phone || !email) { showToast('Veuillez remplir tous les champs.'); return; }
+  user.name = name; user.phone = phone; user.email = email;
+  showToast('Bienvenue, ' + name + ' !');
+  setTimeout(() => showPage('home'), 600);
+}
+
+// ============================================
+// RENDU DES CHAÎNES
+// ============================================
+function renderChannels() {
+  const grid = document.getElementById('channels-grid');
+  const query = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const filtered = CHANNELS.filter(ch => {
+    if (blocked.has(ch.id)) return false;
+    if (currentCat !== 'all' && ch.cat !== currentCat) return false;
+    if (query && !ch.name.toLowerCase().includes(query) && !ch.desc.toLowerCase().includes(query)) return false;
+    return true;
+  });
+  grid.innerHTML = filtered.map((ch, i) => `
+    <div class="channel-card card-bg rounded-xl overflow-hidden anim-fade-up stagger-${(i % 6) + 1}" onclick="openChannel('${ch.id}')">
+      <div class="h-24 flex items-center justify-center relative" style="background:linear-gradient(135deg,${ch.color}33,${ch.color}11);">
+        <span class="text-4xl">${ch.flag}</span>
+        <div class="absolute top-2 right-2 flex items-center gap-1"><div class="live-dot"></div><span class="text-[9px] font-bold text-red-400">LIVE</span></div>
+        <button onclick="event.stopPropagation();toggleFav('${ch.id}')" class="absolute top-2 left-2 p-1 rounded-full" style="background:rgba(0,0,0,0.3);">
+          <i data-lucide="${favorites.has(ch.id)?'heart':'heart'}" style="width:14px;height:14px;color:${favorites.has(ch.id)?'#ff6b6b':'#fff'};${favorites.has(ch.id)?'fill:#ff6b6b':''}"></i>
+        </button>
+      </div>
+      <div class="p-2.5">
+        <p class="font-semibold text-xs truncate">${ch.name}</p>
+        <p class="text-sec text-[10px] truncate mt-0.5">${ch.desc.substring(0, 50)}...</p>
+      </div>
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+function filterChannels() { renderChannels(); }
+
+function filterCategory(cat) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-tab').forEach(t => { t.classList.remove('btn-accent'); t.classList.add('card-bg'); });
+  event.target.classList.add('btn-accent'); event.target.classList.remove('card-bg');
+  renderChannels();
+}
+
+// ============================================
+// FAVORIS & RÉCENTS
+// ============================================
+function toggleFav(id) {
+  if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+  renderChannels();
+  showToast(favorites.has(id) ? 'Ajouté aux favoris ❤️' : 'Retiré des favoris');
+}
+
+function toggleFavFromPlayer() {
+  if (!currentChannel) return;
+  toggleFav(currentChannel.id);
+  renderPlayer();
+}
+
+function addRecent(id) {
+  recent = recent.filter(r => r !== id);
+  recent.unshift(id);
+  if (recent.length > 10) recent.pop();
+}
+
+function renderFavorites() {
+  const favList = document.getElementById('fav-list');
+  const favChannels = CHANNELS.filter(c => favorites.has(c.id));
+  favList.innerHTML = favChannels.length ? favChannels.map(ch => channelRow(ch)).join('') : '<p class="text-sec text-sm">Aucune chaîne favorite.</p>';
+
+  const recentList = document.getElementById('recent-list');
+  const recentChannels = recent.map(id => CHANNELS.find(c => c.id === id)).filter(Boolean);
+  recentList.innerHTML = recentChannels.length ? recentChannels.map(ch => channelRow(ch)).join('') : '<p class="text-sec text-sm">Aucune chaîne récente.</p>';
+  lucide.createIcons();
+}
+
+function channelRow(ch) {
+  return `<div class="card-bg rounded-xl p-3 flex items-center gap-3 channel-card" onclick="openChannel('${ch.id}')">
+    <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style="background:${ch.color}22;"><span class="text-xl">${ch.flag}</span></div>
+    <div class="flex-1 min-w-0"><p class="font-semibold text-sm truncate">${ch.name}</p><p class="text-sec text-xs truncate">${ch.desc.substring(0,40)}...</p></div>
+    <div class="flex items-center gap-1"><div class="live-dot"></div></div>
+  </div>`;
+}
+
+// ============================================
+// LECTEUR DE CHAÎNE & COMMENTAIRES
+// ============================================
+function openChannel(id) {
+  currentChannel = CHANNELS.find(c => c.id === id);
+  if (!currentChannel) return;
+  addRecent(id);
+  showPage('player');
+  renderPlayer();
+}
+
+function renderPlayer() {
+  if (!currentChannel) return;
+  const ch = currentChannel;
+  document.getElementById('player-title').textContent = ch.name;
+  document.getElementById('player-channel-name').textContent = ch.name;
+  document.getElementById('player-desc').textContent = ch.desc;
+  document.getElementById('player-video').style.background = `linear-gradient(135deg, ${ch.color}44, #000)`;
+  // Fav button
+  const isFav = favorites.has(ch.id);
+  document.getElementById('player-fav-btn').innerHTML = `<i data-lucide="heart" style="width:20px;height:20px;color:${isFav?'#ff6b6b':'var(--text-primary)'};${isFav?'fill:#ff6b6b':''}"></i>`;
+  renderComments();
+  lucide.createIcons();
+}
+
+function renderComments() {
+  if (!currentChannel) return;
+  const list = document.getElementById('comments-list');
+  const chs = comments[currentChannel.id] || [];
+  list.innerHTML = chs.map((c, i) => `
+    <div class="card-bg rounded-xl p-3 anim-fade-up" style="animation-delay:${i*0.05}s;">
+      <div class="flex items-center gap-2 mb-1">
+        <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white" style="background:var(--gradient);">${(c.author||'V')[0]}</div>
+        <span class="text-xs font-semibold">${c.author || 'Vous'}</span>
+        <span class="text-sec text-[10px] ml-auto">${c.time || 'maintenant'}</span>
+      </div>
+      <p class="text-sm">${c.text}</p>
+      <div class="flex items-center gap-4 mt-2">
+        <button onclick="likeComment('${currentChannel.id}',${i})" class="flex items-center gap-1 text-xs text-sec hover:text-red-400 transition">
+          <i data-lucide="heart" style="width:12px;height:12px;${c.liked?'color:#ff6b6b;fill:#ff6b6b':''}"></i> ${c.likes||0}
+        </button>
+        <button onclick="replyComment(${i})" class="flex items-center gap-1 text-xs text-sec hover:text-purple-400 transition">
+          <i data-lucide="message-circle" style="width:12px;height:12px;"></i> Répondre
+        </button>
+      </div>
+      ${c.replies ? c.replies.map(r => `<div class="ml-8 mt-2 card-bg rounded-lg p-2"><span class="text-[10px] font-semibold">${r.author}</span><p class="text-xs">${r.text}</p></div>`).join('') : ''}
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+function addComment() {
+  const input = document.getElementById('comment-input');
+  const text = input.value.trim();
+  if (!text) return;
+  if (!comments[currentChannel.id]) comments[currentChannel.id] = [];
+  comments[currentChannel.id].unshift({ text, author: user.name || 'Vous', likes: 0, liked: false, time: 'maintenant', replies: [] });
+  input.value = '';
+  renderComments();
+}
+
+function likeComment(chId, idx) {
+  if (!comments[chId] || !comments[chId][idx]) return;
+  const c = comments[chId][idx];
+  c.liked = !c.liked;
+  c.likes = (c.likes || 0) + (c.liked ? 1 : -1);
+  renderComments();
+}
+
+function replyComment(idx) {
+  const input = document.getElementById('comment-input');
+  const c = comments[currentChannel.id][idx];
+  input.value = `@${c.author} `;
+  input.focus();
+  // Override addComment temporarily
+  const origAdd = window.addComment;
+  window.addComment = function() {
+    const text = input.value.trim();
+    if (!text) return;
+    if (!c.replies) c.replies = [];
+    c.replies.push({ author: user.name || 'Vous', text });
+    input.value = '';
+    window.addComment = origAdd;
+    renderComments();
+  };
+}
+
+// ============================================
+// MESSAGES / CHAT
+// ============================================
+function renderConversations() {
+  const list = document.getElementById('conversations-list');
+  list.innerHTML = demoUsers.map((u, i) => {
+    const lastMsg = u.msgs[u.msgs.length - 1];
+    return `<div class="flex items-center gap-3 px-4 py-3 hover:bg-white/5 transition cursor-pointer anim-slide-r stagger-${i+1}" onclick="openChat('${u.id}')">
+      <div class="w-11 h-11 rounded-full flex items-center justify-center text-white font-bold shrink-0" style="background:var(--gradient);">${u.initial}</div>
+      <div class="flex-1 min-w-0"><p class="font-semibold text-sm">${u.name}</p><p class="text-sec text-xs truncate">${lastMsg ? lastMsg.text : ''}</p></div>
+      <i data-lucide="chevron-right" class="text-sec" style="width:16px;height:16px;"></i>
+    </div>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+function openChat(uid) {
+  currentChatUser = demoUsers.find(u => u.id === uid);
+  if (!currentChatUser) return;
+  showPage('chat');
+  document.getElementById('chat-name').textContent = currentChatUser.name;
+  document.getElementById('chat-avatar').textContent = currentChatUser.initial;
+  renderChatMessages();
+}
+
+function renderChatMessages() {
+  const container = document.getElementById('chat-messages');
+  container.innerHTML = currentChatUser.msgs.map((m, i) => `
+    <div class="flex ${m.from === 'me' ? 'justify-end' : 'justify-start'} anim-fade-up" style="animation-delay:${i*0.05}s;">
+      <div class="${m.from === 'me' ? 'msg-sent' : 'msg-received'} px-4 py-2 max-w-[75%]">
+        <p class="text-sm">${m.text}</p>
+      </div>
+    </div>
+  `).join('');
+  container.scrollTop = container.scrollHeight;
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text || !currentChatUser) return;
+  currentChatUser.msgs.push({ from: 'me', text });
+  input.value = '';
+  renderChatMessages();
+  // Simulated reply
+  setTimeout(() => {
+    const replies = ['👍', 'D\'accord !', 'Super !', 'Haha 😄', 'Intéressant !', 'OK je regarde'];
+    currentChatUser.msgs.push({ from: 'them', text: replies[Math.floor(Math.random() * replies.length)] });
+    renderChatMessages();
+  }, 1200);
+}
+
+// ============================================
+// NOTIFICATIONS
+// ============================================
+function renderNotifications() {
+  const list = document.getElementById('notif-list');
+  list.innerHTML = notifications.map((n, i) => `
+    <div class="flex items-start gap-3 px-4 py-3 border-b anim-slide-r stagger-${i+1}" style="border-color:var(--bg-card);">
+      <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background:${n.type==='app'?'var(--gradient)':'var(--bg-card)'};">
+        <i data-lucide="${n.type==='app'?'bell':'message-circle'}" style="width:16px;height:16px;color:#fff;"></i>
+      </div>
+      <div><p class="text-sm">${n.text}</p><p class="text-sec text-xs mt-0.5">${n.time}</p></div>
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+// ============================================
+// PARAMÈTRES: THÈME & CHAÎNES MASQUÉES
+// ============================================
+function toggleTheme() {
+  lightMode = !lightMode;
+  document.getElementById('app').classList.toggle('light-mode', lightMode);
+  const dot = document.getElementById('theme-dot');
+  dot.style.left = lightMode ? '26px' : '4px';
+  document.getElementById('theme-toggle').style.background = lightMode ? 'var(--accent)' : 'var(--bg-input)';
+}
+
+function renderSettings() {
+  // Blocked list
+  const blockedList = document.getElementById('blocked-list');
+  const blockedChannels = CHANNELS.filter(c => blocked.has(c.id));
+  blockedList.innerHTML = blockedChannels.length ? blockedChannels.map(ch => `
+    <div class="flex items-center justify-between py-1.5">
+      <span class="text-sm">${ch.flag} ${ch.name}</span>
+      <button onclick="unblock('${ch.id}')" class="text-xs px-3 py-1 rounded-full" style="background:var(--success);color:#fff;">Débloquer</button>
+    </div>
+  `).join('') : '<p class="text-sec text-xs">Aucune chaîne masquée.</p>';
+
+  // Block channel list
+  const blockList = document.getElementById('block-channel-list');
+  const available = CHANNELS.filter(c => !blocked.has(c.id));
+  blockList.innerHTML = available.map(ch => `
+    <div class="flex items-center justify-between py-1.5">
+      <span class="text-xs">${ch.flag} ${ch.name}</span>
+      <button onclick="blockChannel('${ch.id}')" class="text-[10px] px-2 py-1 rounded-full card-bg hover:opacity-80 transition">Masquer</button>
+    </div>
+  `).join('');
+}
+
+function blockChannel(id) { blocked.add(id); renderSettings(); showToast('Chaîne masquée'); }
+function unblock(id) { blocked.delete(id); renderSettings(); showToast('Chaîne débloquée'); }
+
+// ============================================
+// PROFIL
+// ============================================
+function renderProfile() {
+  document.getElementById('profile-name').value = user.name;
+  document.getElementById('profile-phone').value = user.phone;
+  document.getElementById('profile-email').value = user.email;
+  if (user.avatar) {
+    document.getElementById('profile-avatar').innerHTML = `<img src="${user.avatar}" class="w-24 h-24 rounded-full object-cover">`;
+  }
+}
+
+function changeProfilePic(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    user.avatar = ev.target.result;
+    document.getElementById('profile-avatar').innerHTML = `<img src="${ev.target.result}" class="w-24 h-24 rounded-full object-cover">`;
+    // Update header avatar
+    document.getElementById('header-avatar').innerHTML = `<img src="${ev.target.result}" class="w-full h-full rounded-full object-cover">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveProfile() {
+  user.name = document.getElementById('profile-name').value.trim();
+  user.phone = document.getElementById('profile-phone').value.trim();
+  showToast('Profil mis à jour ✓');
+}
+
+// ============================================
+// TOAST
+// ============================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity = '1';
+  t.style.transform = 'translate(-50%, 0)';
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translate(-50%, -20px)'; }, 2500);
+}
+
+// ============================================
+// ELEMENT SDK INITIALIZATION
+// ============================================
+const defaultConfig = {
+  app_title: 'TéléConnect',
+  background_color: '#0a0a1a',
+  surface_color: '#1a1a3e',
+  text_color: '#f0f0ff',
+  accent_color: '#6c5ce7',
+  secondary_action_color: '#9999cc',
+  font_family: 'Plus Jakarta Sans',
+  font_size: 14,
+};
+
+function applyConfig(config) {
+  const title = config.app_title || defaultConfig.app_title;
+  const el1 = document.getElementById('app-title-reg');
+  const el2 = document.getElementById('app-title-home');
+  if (el1) el1.textContent = title;
+  if (el2) el2.textContent = title;
+  document.title = title;
+
+  const font = config.font_family || defaultConfig.font_family;
+  document.body.style.fontFamily = `${font}, Plus Jakarta Sans, sans-serif`;
+}
+
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => { applyConfig(config); },
+    mapToCapabilities: (config) => ({
+      recolorables: [
+        { get: () => config.background_color || defaultConfig.background_color, set: v => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }},
+        { get: () => config.surface_color || defaultConfig.surface_color, set: v => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }},
+        { get: () => config.text_color || defaultConfig.text_color, set: v => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }},
+        { get: () => config.accent_color || defaultConfig.accent_color, set: v => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }},
+        { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: v => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); }},
+      ],
+      borderables: [],
+      fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: v => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }},
+      fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: v => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }},
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ['app_title', config.app_title || defaultConfig.app_title],
+    ]),
+  });
+}
+
+// ============================================
+// INITIALISATION
+// ============================================
+document.addEventListener('DOMContentLoaded', () => {
+  lucide.createIcons();
+  showPage('register');
+});
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f0ca3d485540700',t:'MTc3Njk0NDkxNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
